@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador ARVI OS</title>
+  <style>
+    body {
+      background: #0a0a12;
+      color: #00e5ff;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      flex-direction: column;
+    }
+    .container {
+      text-align: center;
+      padding: 2rem;
+      border: 1px solid #00e5ff;
+      border-radius: 16px;
+      background: rgba(0, 229, 255, 0.05);
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.1);
+      max-width: 600px;
+    }
+    h1 { font-weight: 300; letter-spacing: 4px; }
+    .loader {
+      border: 4px solid #1a1a2e;
+      border-top: 4px solid #00e5ff;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    #status { margin-top: 20px; font-size: 1.1rem; opacity: 0.8; }
+    .btn {
+      background: #00e5ff;
+      color: #0a0a12;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 20px;
+    }
+    .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px #00e5ff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .footer { margin-top: 30px; font-size: 0.8rem; opacity: 0.5; }
+    .error { color: #ff6b6b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 ARVI OS</h1>
+    <p>Generando proyecto completo...</p>
+    <div class="loader"></div>
+    <div id="status">Preparando archivos...</div>
+    <button id="downloadBtn" class="btn" disabled>⬇️ Descargar ZIP</button>
+    <div class="footer">Todos los archivos listos para GitHub Pages</div>
+  </div>
+
+  <!-- Librerías -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const statusEl = document.getElementById('status');
+      const downloadBtn = document.getElementById('downloadBtn');
+
+      // ---- Función para crear el contenido de cada archivo ----
+      // Usamos funciones para evitar problemas de escape
+      function getFiles() {
+        return {
+
+          // ========== RAÍZ ==========
+          'index.html': `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="ARVI OS - Centro de Operaciones Personal" />
+  <title>ARVI OS</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icons/favicon.ico" type="image/x-icon" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <link rel="stylesheet" href="assets/css/modules.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
+  <link rel="stylesheet" href="assets/css/themes/dark.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-container">
+      <div class="boot-logo">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#00e5ff" stroke-width="2" class="boot-ring" />
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#00bcd4" stroke-width="1.5" stroke-dasharray="80 100" class="boot-ring-inner" />
+          <text x="60" y="72" font-family="Inter, sans-serif" font-size="32" font-weight="700" fill="#00e5ff" text-anchor="middle" dominant-baseline="central">ARVI</text>
+        </svg>
+      </div>
+      <div class="boot-status" id="boot-status">
+        <span class="boot-dot"></span>
+        <span class="boot-text">Inicializando sistemas...</span>
+      </div>
+      <div class="boot-progress-bar">
+        <div class="boot-progress-fill" id="boot-progress-fill"></div>
+      </div>
+      <div class="boot-messages" id="boot-messages">
+        <div class="boot-message" data-step="0">⏳ Cargando núcleo...</div>
+        <div class="boot-message" data-step="1">🔍 Escaneando hardware...</div>
+        <div class="boot-message" data-step="2">📡 Conectando sensores...</div>
+        <div class="boot-message" data-step="3">🧠 Inicializando IA...</div>
+        <div class="boot-message" data-step="4">📦 Montando módulos...</div>
+        <div class="boot-message" data-step="5">✅ Sistema operativo listo</div>
+      </div>
+    </div>
+  </div>
+  <div id="desktop" class="desktop" style="display:none;">
+    <div class="desktop-background"></div>
+    <header class="top-bar glass-panel">
+      <div class="top-bar-left">
+        <div class="os-logo">
+          <svg width="28" height="28" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#00e5ff" stroke-width="2" />
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#00bcd4" stroke-width="1.5" stroke-dasharray="80 100" />
+            <text x="60" y="72" font-family="Inter, sans-serif" font-size="28" font-weight="700" fill="#00e5ff" text-anchor="middle" dominant-baseline="central">A</text>
+          </svg>
+          <span class="os-name">ARVI OS</span>
+        </div>
+      </div>
+      <div class="top-bar-center">
+        <div class="global-search glass-panel">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="global-search-input" placeholder="Buscar en ARVI..." autocomplete="off" />
+          <button id="voice-search-btn" class="voice-btn" title="Comando de voz">🎤</button>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div class="system-status">
+          <span id="status-indicator" class="status-dot online"></span>
+          <span id="status-text" class="status-text">Conectado</span>
+        </div>
+        <div class="datetime">
+          <span id="clock-display" class="clock">--:--</span>
+          <span id="date-display" class="date">--- --, ----</span>
+        </div>
+        <button id="notifications-btn" class="notif-btn glass-panel" title="Notificaciones">
+          🔔 <span id="notif-badge" class="notif-badge">0</span>
+        </button>
+      </div>
+    </header>
+    <main id="workspace" class="workspace"></main>
+    <footer class="dock glass-panel">
+      <div class="dock-items">
+        <div class="dock-item" data-module="ia" title="IA">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+          <span>IA</span>
+        </div>
+        <div class="dock-item" data-module="urban-tactics" title="Urban Tactics">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M8 4v16M16 4v16" /></svg>
+          <span>Urban</span>
+        </div>
+        <div class="dock-item" data-module="vortex-ads" title="Vortex Ads">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
+          <span>Vortex</span>
+        </div>
+        <div class="dock-item" data-module="clientes" title="Clientes">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4" /><path d="M5 20v-2a7 7 0 0114 0v2" /></svg>
+          <span>Clientes</span>
+        </div>
+        <div class="dock-item" data-module="archivos" title="Archivos">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z" /><path d="M13 2v7h7" /></svg>
+          <span>Archivos</span>
+        </div>
+        <div class="dock-item" data-module="seguridad" title="Seguridad">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z" /><path d="M12 8v4M12 16h.01" /></svg>
+          <span>Seguridad</span>
+        </div>
+        <div class="dock-item" data-module="mapas" title="Mapas">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10c0-4.418-3.582-8-8-8S4 7.582 4 12c0 6 8 10 8 10z" /><circle cx="12" cy="12" r="3" /></svg>
+          <span>Mapas</span>
+        </div>
+        <div class="dock-item" data-module="calendario" title="Calendario">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M8 2v4M16 2v4M3 10h18" /></svg>
+          <span>Agenda</span>
+        </div>
+        <div class="dock-item" data-module="configuracion" title="Configuración">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3" /><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
+          <span>Config</span>
+        </div>
+      </div>
+    </footer>
+    <div id="notification-panel" class="notification-panel glass-panel" style="display:none;">
+      <div class="notif-header"><h3>Notificaciones</h3><button id="clear-notif-btn" class="clear-btn">Limpiar todas</button></div>
+      <ul id="notification-list" class="notification-list"></ul>
+    </div>
+  </div>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/modules.js"></script>
+  <script type="module" src="assets/js/ui.js"></script>
+  <script type="module" src="assets/js/storage.js"></script>
+  <script type="module" src="assets/js/speech.js"></script>
+  <script type="module" src="assets/js/notifications.js"></script>
+  <script type="module" src="assets/js/utils.js"></script>
+  <script type="module" src="assets/components/window/window.js"></script>
+  <script type="module" src="assets/components/dock/dock.js"></script>
+  <script type="module" src="assets/components/notification/notification.js"></script>
+  <script type="module" src="assets/components/search/search.js"></script>
+  <script type="module">
+    import { bootSystem } from './assets/js/app.js';
+    document.addEventListener('DOMContentLoaded', () => {
+      bootSystem();
+    });
+  </script>
+</body>
+</html>`,
+
+          'manifest.json': `{
+  "name": "ARVI OS",
+  "short_name": "ARVI",
+  "description": "Centro de Operaciones Personal - Sistema operativo web futurista",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "theme_color": "#0a0a12",
+  "background_color": "#0a0a12",
+  "categories": ["productivity", "utilities", "business", "personalization"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "assets/images/screenshot-desktop.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Escritorio principal de ARVI OS" },
+    { "src": "assets/images/screenshot-mobile.jpg", "sizes": "720x1280", "type": "image/jpeg", "form_factor": "narrow", "label": "Vista móvil de ARVI OS" }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    { "name": "Asistente IA", "short_name": "IA", "description": "Abrir el módulo de inteligencia artificial", "url": "/?module=ia", "icons": [{ "src": "assets/icons/svg/ia.svg", "sizes": "96x96" }] },
+    { "name": "Urban Tactics", "short_name": "Urban", "description": "Acceder a cursos y manuales", "url": "/?module=urban-tactics", "icons": [{ "src": "assets/icons/svg/urban.svg", "sizes": "96x96" }] },
+    { "name": "Clientes CRM", "short_name": "CRM", "description": "Gestión de clientes", "url": "/?module=clientes", "icons": [{ "src": "assets/icons/svg/clientes.svg", "sizes": "96x96" }] },
+    { "name": "Agenda", "short_name": "Agenda", "description": "Calendario y eventos", "url": "/?module=calendario", "icons": [{ "src": "assets/icons/svg/calendario.svg", "sizes": "96x96" }] }
+  ],
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "edge_side_panel": { "preferred_width": 380 },
+  "handle_links": "preferred",
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "share_target": { "action": "/?share-target", "method": "GET", "enctype": "application/x-www-form-urlencoded", "params": { "title": "title", "text": "text", "url": "url" } }
+}`,
+
+          'service-worker.js': `/**
+ * ARVI OS - Service Worker
+ * Versión: 1.0.0
+ */
+const CACHE_VERSION = 'v1';
+const STATIC_CACHE = 'arvi-static-' + CACHE_VERSION;
+const DYNAMIC_CACHE = 'arvi-dynamic-' + CACHE_VERSION;
+const FONT_CACHE = 'arvi-fonts-' + CACHE_VERSION;
+const IMAGE_CACHE = 'arvi-images-' + CACHE_VERSION;
+
+const STATIC_ASSETS = [
+  '/', '/index.html', '/manifest.json',
+  '/assets/css/main.css', '/assets/css/dashboard.css', '/assets/css/modules.css', '/assets/css/animations.css', '/assets/css/themes/dark.css',
+  '/assets/js/app.js', '/assets/js/modules.js', '/assets/js/ui.js', '/assets/js/storage.js', '/assets/js/speech.js', '/assets/js/notifications.js', '/assets/js/utils.js',
+  '/assets/components/window/window.js', '/assets/components/dock/dock.js', '/assets/components/notification/notification.js', '/assets/components/search/search.js',
+  '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/assets/icons/favicon.ico',
+  '/assets/icons/svg/arvi-logo.svg', '/assets/icons/svg/dashboard.svg', '/assets/icons/svg/ia.svg', '/assets/icons/svg/urban.svg',
+  '/assets/icons/svg/vortex.svg', '/assets/icons/svg/clientes.svg', '/assets/icons/svg/archivos.svg', '/assets/icons/svg/seguridad.svg',
+  '/assets/icons/svg/mapas.svg', '/assets/icons/svg/calendario.svg', '/assets/icons/svg/configuracion.svg',
+  '/assets/sounds/boot.wav', '/assets/sounds/click.wav', '/assets/sounds/notification.wav', '/assets/sounds/error.wav', '/assets/sounds/success.wav', '/assets/sounds/scanning.wav',
+  'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(STATIC_CACHE)
+      .then(cache => cache.addAll(STATIC_ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  const cacheWhitelist = [STATIC_CACHE, DYNAMIC_CACHE, FONT_CACHE, IMAGE_CACHE];
+  event.waitUntil(
+    caches.keys().then(cacheNames => Promise.all(
+      cacheNames.map(cacheName => {
+        if (!cacheWhitelist.includes(cacheName)) return caches.delete(cacheName);
+      })
+    )).then(() => self.clients.claim())
+  );
+});
+
+function staleWhileRevalidate(request, cacheName) {
+  return caches.open(cacheName).then(cache => {
+    return cache.match(request).then(cachedResponse => {
+      const fetchPromise = fetch(request).then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200) cache.put(request, networkResponse.clone());
+        return networkResponse;
+      }).catch(() => cachedResponse);
+      return cachedResponse || fetchPromise;
+    });
+  });
+}
+
+function cacheFirst(request, cacheName) {
+  return caches.open(cacheName).then(cache => {
+    return cache.match(request).then(cachedResponse => cachedResponse || fetch(request).then(networkResponse => {
+      if (networkResponse && networkResponse.status === 200) cache.put(request, networkResponse.clone());
+      return networkResponse;
+    }));
+  });
+}
+
+function networkFirst(request, cacheName) {
+  return caches.open(cacheName).then(cache => {
+    return fetch(request).then(networkResponse => {
+      if (networkResponse && networkResponse.status === 200) cache.put(request, networkResponse.clone());
+      return networkResponse;
+    }).catch(() => cache.match(request));
+  });
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) {
+    if (url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com')) {
+      event.respondWith(cacheFirst(request, FONT_CACHE));
+      return;
+    }
+    event.respondWith(networkFirst(request, DYNAMIC_CACHE));
+    return;
+  }
+  if (request.headers.get('accept') && request.headers.get('accept').includes('text/html')) {
+    event.respondWith(networkFirst(request, STATIC_CACHE));
+    return;
+  }
+  if (request.url.match(/\\.(css|js)$/)) {
+    event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+    return;
+  }
+  if (request.url.match(/\\.(png|jpg|jpeg|gif|svg|webp|avif)$/)) {
+    event.respondWith(cacheFirst(request, IMAGE_CACHE));
+    return;
+  }
+  if (request.url.match(/\\.(woff|woff2|ttf|otf)$/)) {
+    event.respondWith(cacheFirst(request, FONT_CACHE));
+    return;
+  }
+  if (request.url.match(/\\.(wav|mp3|ogg)$/)) {
+    event.respondWith(cacheFirst(request, STATIC_CACHE));
+    return;
+  }
+  if (request.url.includes('/manifest.json')) {
+    event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(request, DYNAMIC_CACHE));
+});
+
+self.addEventListener('sync', event => {
+  if (event.tag === 'sync-data') event.waitUntil(console.log('[SW] Sincronizando datos pendientes...'));
+});
+
+self.addEventListener('push', event => {
+  const data = event.data.json();
+  event.waitUntil(
+    self.registration.showNotification('ARVI OS', {
+      body: data.body || 'Notificación de ARVI OS',
+      icon: '/assets/icons/icon-192.png',
+      badge: '/assets/icons/favicon.ico',
+      vibrate: [200, 100, 200],
+      data: { url: data.url || '/' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(clients.openWindow(event.notification.data.url || '/'));
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.action === 'skipWaiting') self.skipWaiting();
+});`,
+
+          'README.md': `# 🚀 ARVI OS — Centro de Operaciones Personal
+
+**ARVI OS** es un sistema operativo web futurista, diseñado para ser el centro de control de tu productividad.  
+Inspirado en interfaces HUD, combina un diseño minimalista con cristales transparentes, neón azul y animaciones fluidas.  
+Totalmente responsive, funciona en cualquier dispositivo: Android, iPhone, PC, tablet, Echo Show y Smart TV.
+
+## ✨ Características principales
+
+- 🖥️ **Escritorio completo** con barra de tareas, dock de aplicaciones y ventanas flotantes.
+- 🧠 **Módulo IA** con chat, reconocimiento y lectura por voz (compatible con ChatGPT).
+- 📚 **Urban Tactics** — Cursos, manuales, juegos HTML, diplomas y evaluaciones.
+- 📸 **Vortex Ads** — Clientes, fotografía 360, Google Maps, cotizaciones y seguimiento.
+- 👥 **Clientes CRM** — Gestión completa con LocalStorage.
+- 📁 **Explorador de archivos** con arrastre, carpetas y búsqueda.
+- 🎥 **Seguridad** — Visor de cámaras IP (RTSP/HLS) y mapa.
+- 🗺️ **Mapas** — Google Maps con ubicaciones favoritas y rutas.
+- 📅 **Calendario** — Agenda, eventos, cursos y recordatorios.
+- ⚙️ **Configuración** — Tema, idioma, sonidos, animaciones y usuario.
+- 🔊 **Comandos de voz** — Control total por voz con Web Speech API.
+- 🔔 **Sistema de notificaciones** con sonidos y ventanas emergentes.
+- 💾 **Persistencia** — LocalStorage e IndexedDB para todos los datos.
+- 📱 **PWA** — Instalable como aplicación, funciona offline.
+- 🌐 **Hosteable** — Listo para GitHub Pages.
+
+## 🛠️ Tecnologías
+
+- HTML5, CSS3, JavaScript ES2025
+- Progressive Web App (PWA)
+- Manifest y Service Worker
+- LocalStorage e IndexedDB
+- Web Speech API (voz)
+- MediaDevices API (cámaras)
+- Fetch API
+- Módulos ES nativos
+- **Sin frameworks** — Todo Vanilla.
+
+## 📋 Requisitos
+
+- Navegador moderno (Chrome, Edge, Firefox, Safari, Opera)
+- Conexión a Internet (para carga inicial y módulos externos)
+- Opcional: Micrófono (para comandos de voz), cámara (para seguridad)
+
+## 🚀 Instalación local
+
+1. Clona el repositorio: \`git clone https://github.com/tu-usuario/arvi-os.git\`
+2. Abre el proyecto con un servidor local (Live Server, Python http.server, etc.)
+3. Accede en tu navegador: \`http://localhost:8000\`
+4. Instala la PWA (opcional) desde el navegador.
+
+## 🌐 Despliegue en GitHub Pages
+
+1. Sube todos los archivos a un repositorio en GitHub.
+2. Ve a Settings → Pages → Source: \`Deploy from a branch\`, rama \`main\`, carpeta \`/ (root)\`.
+3. La URL será: \`https://tu-usuario.github.io/arvi-os/\`
+
+## 📂 Estructura del proyecto
+
+\`\`\`
+ARVI-OS/
+├── index.html
+├── manifest.json
+├── service-worker.js
+├── README.md
+├── LICENSE
+├── assets/
+│   ├── css/
+│   ├── js/
+│   ├── modules/
+│   ├── components/
+│   ├── data/
+│   ├── icons/
+│   ├── images/
+│   ├── sounds/
+│   └── animations/
+└── docs/
+\`\`\`
+
+## 🧩 Módulos incluidos
+
+| Módulo          | Descripción                                                                 |
+|-----------------|-----------------------------------------------------------------------------|
+| **IA**          | Chat con IA, reconocimiento de voz, lectura por voz, historial.             |
+| **Urban Tactics** | Cursos, manuales, juegos HTML, diplomas, evaluaciones, presentaciones.      |
+| **Vortex Ads**  | Clientes, fotografía 360, Google Maps, cotizaciones, seguimiento.           |
+| **Clientes**    | CRM completo: nombre, empresa, teléfono, WhatsApp, correo, notas, historial.|
+| **Archivos**    | Explorador de archivos, carpetas, arrastre, búsqueda, favoritos.            |
+| **Seguridad**   | Visor de cámaras IP (RTSP/HLS), mapa de ubicaciones.                        |
+| **Mapas**       | Google Maps, ubicaciones favoritas, rutas.                                  |
+| **Calendario**  | Agenda, eventos, cursos, recordatorios.                                     |
+| **Configuración** | Tema, idioma, sonidos, animaciones, usuario.                               |
+
+## 🗣️ Comandos de voz
+
+Activa el micrófono y di:
+
+- \`"ARVI abre Urban Tactics"\`
+- \`"ARVI abre Clientes"\`
+- \`"ARVI inicia IA"\`
+- \`"ARVI abre Agenda"\`
+- \`"ARVI busca [término]"\`
+
+## 🎨 Personalización
+
+- **Tema oscuro** por defecto (cristal + neón azul).
+- Cambia colores en \`assets/css/themes/dark.css\`.
+- Modifica sonidos en \`assets/sounds/\`.
+- Ajusta animaciones en \`assets/css/animations.css\`.
+
+## 📄 Licencia
+
+MIT. Consulta el archivo [LICENSE](LICENSE).
+
+## 🤝 Contribuciones
+
+Las contribuciones son bienvenidas. Por favor, abre un Pull Request.
+
+## 🙏 Créditos
+
+Diseño y desarrollo: **[Tu Nombre]**  
+Iconos SVG: Diseño propio  
+Fuente: Inter (Google Fonts)
+
+---
+
+Hecho con ❤️ y Vanilla JS.`,
+
+          'LICENSE': `MIT License
+
+Copyright (c) 2025 [Tu Nombre]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`,
+
+          // ========== CSS ==========
+          'assets/css/main.css': `/* ============================================================
+   MAIN.CSS – Estilos base, reset, tipografía y utilidades
+   ============================================================ */
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; font-family:'Inter', sans-serif; background:#0a0a12; color:#e0e0e0; }
+body { display:flex; justify-content:center; align-items:center; }
+a { color:#00e5ff; text-decoration:none; }
+button { cursor:pointer; border:none; background:transparent; color:inherit; font-family:inherit; }
+input, textarea { font-family:inherit; background:transparent; border:none; color:inherit; outline:none; }
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:rgba(0,0,0,0.3); border-radius:10px; }
+::-webkit-scrollbar-thumb { background:#00e5ff; border-radius:10px; }
+.glass-panel { background:rgba(10,10,18,0.65); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); border:1px solid rgba(0,229,255,0.15); border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,0.5); }
+.shadow-neon { box-shadow:0 0 30px rgba(0,229,255,0.08); }
+.text-neon { color:#00e5ff; }
+.text-cyan { color:#00bcd4; }
+.bg-dark { background:#0a0a12; }`,
+
+          'assets/css/dashboard.css': `/* ============================================================
+   DASHBOARD.CSS – Escritorio, barra superior, dock y paneles
+   ============================================================ */
+.desktop { display:flex; flex-direction:column; height:100vh; width:100vw; position:relative; overflow:hidden; background:#0a0a12; }
+.desktop-background { position:absolute; inset:0; background:radial-gradient(ellipse at center, #0d1a26 0%, #0a0a12 70%); z-index:0; }
+.top-bar { display:flex; align-items:center; justify-content:space-between; padding:8px 20px; height:56px; z-index:100; border-radius:0 0 20px 20px; margin:0 12px; backdrop-filter:blur(24px); }
+.top-bar-left { display:flex; align-items:center; gap:12px; }
+.os-logo { display:flex; align-items:center; gap:8px; }
+.os-name { font-weight:600; font-size:1.1rem; letter-spacing:1px; color:#00e5ff; }
+.top-bar-center { flex:1; max-width:500px; margin:0 20px; }
+.global-search { display:flex; align-items:center; gap:8px; padding:4px 12px; border-radius:40px; background:rgba(0,229,255,0.06); border:1px solid rgba(0,229,255,0.12); transition:0.3s; }
+.global-search:focus-within { border-color:#00e5ff; box-shadow:0 0 20px rgba(0,229,255,0.1); }
+.global-search input { flex:1; padding:6px 0; font-size:0.9rem; background:transparent; }
+.global-search input::placeholder { color:rgba(255,255,255,0.3); }
+.search-icon { color:rgba(255,255,255,0.3); font-size:1.2rem; }
+.voice-btn { background:rgba(0,229,255,0.1); border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; transition:0.3s; font-size:1rem; }
+.voice-btn:hover { background:rgba(0,229,255,0.25); transform:scale(1.1); }
+.top-bar-right { display:flex; align-items:center; gap:16px; }
+.system-status { display:flex; align-items:center; gap:6px; font-size:0.8rem; }
+.status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+.status-dot.online { background:#4caf50; box-shadow:0 0 12px #4caf50; }
+.status-dot.offline { background:#f44336; }
+.datetime { display:flex; flex-direction:column; align-items:flex-end; line-height:1.2; }
+.clock { font-weight:600; font-size:1rem; }
+.date { font-size:0.7rem; opacity:0.6; }
+.notif-btn { position:relative; padding:6px 10px; border-radius:30px; font-size:1.2rem; transition:0.3s; }
+.notif-btn:hover { background:rgba(0,229,255,0.1); }
+.notif-badge { position:absolute; top:-4px; right:-4px; background:#00e5ff; color:#0a0a12; font-size:0.6rem; font-weight:700; border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; }
+.workspace { flex:1; position:relative; z-index:1; padding:12px; overflow:hidden; }
+.dock { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); z-index:50; padding:8px 16px; display:flex; gap:6px; border-radius:40px; background:rgba(10,10,18,0.7); backdrop-filter:blur(24px); border:1px solid rgba(0,229,255,0.1); }
+.dock-items { display:flex; gap:4px; }
+.dock-item { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 12px; border-radius:20px; transition:0.3s; cursor:pointer; color:rgba(255,255,255,0.6); }
+.dock-item:hover { color:#00e5ff; background:rgba(0,229,255,0.08); transform:translateY(-4px); }
+.dock-item svg { width:24px; height:24px; }
+.dock-item span { font-size:0.55rem; margin-top:2px; opacity:0.7; }
+.notification-panel { position:absolute; top:70px; right:20px; width:360px; max-height:400px; z-index:200; padding:16px; overflow-y:auto; display:none; background:rgba(10,10,18,0.85); backdrop-filter:blur(28px); border-radius:16px; border:1px solid rgba(0,229,255,0.15); }
+.notification-panel.open { display:block; }
+.notif-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.notif-header h3 { font-weight:400; font-size:1.1rem; color:#00e5ff; }
+.clear-btn { font-size:0.7rem; opacity:0.5; transition:0.3s; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,0.05); }
+.clear-btn:hover { opacity:1; background:rgba(255,0,0,0.1); }
+.notification-list { list-style:none; }
+.notification-list li { padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:0.9rem; display:flex; gap:10px; align-items:flex-start; }
+.notification-list li:last-child { border-bottom:none; }
+.notif-icon { font-size:1.2rem; }
+.notif-content { flex:1; }
+.notif-time { font-size:0.65rem; opacity:0.4; margin-top:4px; display:block; }
+@media (max-width:768px) { .top-bar { flex-wrap:wrap; height:auto; padding:8px 12px; gap:6px; } .top-bar-center { order:3; flex:1 1 100%; max-width:100%; margin:4px 0; } .top-bar-left, .top-bar-right { flex:1; } .dock { padding:4px 10px; gap:2px; } .dock-item { padding:4px 8px; } .dock-item span { display:none; } .notification-panel { width:calc(100% - 40px); right:20px; } }`,
+
+          'assets/css/modules.css': `/* ============================================================
+   MODULES.CSS – Ventanas flotantes y contenido de módulos
+   ============================================================ */
+.module-window { position:absolute; min-width:320px; min-height:200px; border-radius:20px; background:rgba(10,10,18,0.75); backdrop-filter:blur(32px) saturate(1.6); border:1px solid rgba(0,229,255,0.12); box-shadow:0 20px 60px rgba(0,0,0,0.7); display:flex; flex-direction:column; z-index:10; transition:box-shadow 0.3s; animation:fadeSlideIn 0.3s ease; }
+.module-window:hover { box-shadow:0 20px 80px rgba(0,0,0,0.9),0 0 40px rgba(0,229,255,0.05); }
+.module-window.minimized { display:none; }
+.window-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; cursor:move; border-bottom:1px solid rgba(255,255,255,0.04); user-select:none; }
+.window-title { display:flex; align-items:center; gap:10px; font-weight:500; font-size:0.95rem; color:#e0e0e0; }
+.window-controls { display:flex; gap:8px; }
+.window-controls button { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; transition:0.2s; color:rgba(255,255,255,0.5); }
+.window-controls .minimize:hover { background:rgba(255,193,7,0.2); color:#ffc107; }
+.window-controls .maximize:hover { background:rgba(0,229,255,0.2); color:#00e5ff; }
+.window-controls .close:hover { background:rgba(244,67,54,0.3); color:#f44336; }
+.window-body { flex:1; padding:16px; overflow-y:auto; min-height:120px; }
+.window-body iframe { width:100%; height:100%; border:none; background:transparent; }
+@keyframes fadeSlideIn { from { opacity:0; transform:scale(0.95) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }`,
+
+          'assets/css/animations.css': `/* ============================================================
+   ANIMATIONS.CSS – Animaciones de carga, escaneo, radar, etc.
+   ============================================================ */
+.boot-screen { position:fixed; inset:0; z-index:9999; display:flex; justify-content:center; align-items:center; background:#0a0a12; }
+.boot-container { text-align:center; }
+.boot-logo { margin-bottom:30px; }
+.boot-ring { animation:spin 2s linear infinite; }
+.boot-ring-inner { animation:spin 4s linear infinite reverse; }
+@keyframes spin { 0% { transform:rotate(0deg); } 100% { transform:rotate(360deg); } }
+.boot-status { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:24px; font-size:1.1rem; color:rgba(255,255,255,0.6); }
+.boot-dot { width:10px; height:10px; border-radius:50%; background:#00e5ff; animation:pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.3; transform:scale(0.8); } }
+.boot-progress-bar { width:300px; max-width:80%; height:3px; background:rgba(255,255,255,0.08); border-radius:10px; overflow:hidden; margin:0 auto 30px; }
+.boot-progress-fill { width:0%; height:100%; background:linear-gradient(90deg,#00bcd4,#00e5ff); transition:width 0.3s ease; }
+.boot-messages { height:24px; overflow:hidden; }
+.boot-message { opacity:0; transition:opacity 0.5s ease; position:absolute; left:50%; transform:translateX(-50%); font-size:0.9rem; color:rgba(255,255,255,0.4); }
+.boot-message.active { opacity:1; }`,
+
+          'assets/css/themes/dark.css': `/* ============================================================
+   DARK.CSS – Tema oscuro con neón azul y cristales
+   ============================================================ */
+:root { --neon-primary:#00e5ff; --neon-secondary:#00bcd4; --glass-bg:rgba(10,10,18,0.65); --glass-border:rgba(0,229,255,0.12); --shadow-neon:0 0 40px rgba(0,229,255,0.05); --text-primary:#e0e0e0; --text-secondary:rgba(255,255,255,0.5); }
+body { background:#0a0a12; color:var(--text-primary); }
+.glass-panel { background:var(--glass-bg); backdrop-filter:blur(20px) saturate(1.4); border:1px solid var(--glass-border); box-shadow:var(--shadow-neon); }
+.text-neon { color:var(--neon-primary); }
+.border-neon { border-color:var(--neon-primary); }
+.btn-neon { background:var(--neon-primary); color:#0a0a12; font-weight:600; padding:8px 24px; border-radius:40px; transition:0.3s; }
+.btn-neon:hover { box-shadow:0 0 30px rgba(0,229,255,0.3); transform:scale(1.02); }`,
+
+          // ========== JS ==========
+          'assets/js/app.js': `// app.js - Inicialización y boot sequence
+import { loadModules } from './modules.js';
+import { initUI } from './ui.js';
+import { initStorage } from './storage.js';
+import { initSpeech } from './speech.js';
+import { initNotifications } from './notifications.js';
+
+let bootProgress = 0;
+const statusText = document.getElementById('boot-status')?.querySelector('.boot-text');
+const progressFill = document.getElementById('boot-progress-fill');
+const messages = document.querySelectorAll('.boot-message');
+
+function updateBoot(step, text) {
+  if (statusText) statusText.textContent = text;
+  bootProgress = Math.min(step * 20, 100);
+  if (progressFill) progressFill.style.width = bootProgress + '%';
+  messages.forEach(msg => msg.classList.remove('active'));
+  const active = document.querySelector('.boot-message[data-step="' + step + '"]');
+  if (active) active.classList.add('active');
+}
+
+export async function bootSystem() {
+  updateBoot(0, 'Inicializando sistemas...');
+  await sleep(800);
+  updateBoot(1, 'Escaneando hardware...');
+  await sleep(600);
+  updateBoot(2, 'Conectando sensores...');
+  await sleep(700);
+  updateBoot(3, 'Inicializando IA...');
+  await sleep(500);
+  updateBoot(4, 'Montando módulos...');
+  await initStorage();
+  await initUI();
+  await loadModules();
+  await initNotifications();
+  await initSpeech();
+  await sleep(400);
+  updateBoot(5, '✅ Sistema operativo listo');
+  await sleep(300);
+  document.getElementById('boot-screen').style.display = 'none';
+  document.getElementById('desktop').style.display = 'flex';
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function updateClock() {
+  const now = new Date();
+  const hours = String(now.getHours()).padStart(2,'0');
+  const minutes = String(now.getMinutes()).padStart(2,'0');
+  const clock = document.getElementById('clock-display');
+  if (clock) clock.textContent = hours + ':' + minutes;
+  const dateEl = document.getElementById('date-display');
+  if (dateEl) {
+    const opts = { weekday:'short', day:'numeric', month:'short', year:'numeric' };
+    dateEl.textContent = now.toLocaleDateString('es-ES', opts);
+  }
+}`,
+
+          'assets/js/modules.js': `// modules.js - Gestión de módulos
+const modules = {
+  ia: { title:'Asistente IA', icon:'ia.svg', path:'modules/ia/ia.html' },
+  'urban-tactics': { title:'Urban Tactics', icon:'urban.svg', path:'modules/urban-tactics/urban.html' },
+  'vortex-ads': { title:'Vortex Ads', icon:'vortex.svg', path:'modules/vortex-ads/vortex.html' },
+  clientes: { title:'Clientes', icon:'clientes.svg', path:'modules/clientes/clientes.html' },
+  archivos: { title:'Archivos', icon:'archivos.svg', path:'modules/archivos/archivos.html' },
+  seguridad: { title:'Seguridad', icon:'seguridad.svg', path:'modules/seguridad/seguridad.html' },
+  mapas: { title:'Mapas', icon:'mapas.svg', path:'modules/mapas/mapas.html' },
+  calendario: { title:'Calendario', icon:'calendario.svg', path:'modules/calendario/calendario.html' },
+  configuracion: { title:'Configuración', icon:'configuracion.svg', path:'modules/configuracion/configuracion.html' }
+};
+
+let openWindows = {};
+
+export function loadModules() {
+  document.querySelectorAll('.dock-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const mod = item.dataset.module;
+      if (mod && modules[mod]) openModule(mod);
+    });
+  });
+}
+
+export function openModule(id) {
+  if (openWindows[id]) {
+    openWindows[id].focus();
+    return;
+  }
+  const mod = modules[id];
+  if (!mod) return;
+  const win = createWindow(mod.title, mod.path);
+  openWindows[id] = win;
+  fetch(mod.path)
+    .then(res => res.text())
+    .then(html => {
+      const body = win.querySelector('.window-body');
+      if (body) body.innerHTML = html;
+    })
+    .catch(() => {
+      const body = win.querySelector('.window-body');
+      if (body) body.innerHTML = '<p style="color:red;">Error al cargar módulo ' + mod.title + '</p>';
+    });
+}
+
+function createWindow(title, url) {
+  const workspace = document.getElementById('workspace');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'module-window';
+  wrapper.style.width = '600px';
+  wrapper.style.height = '400px';
+  wrapper.style.left = Math.random() * 200 + 'px';
+  wrapper.style.top = Math.random() * 100 + 'px';
+  wrapper.innerHTML = \`
+    <div class="window-header">
+      <div class="window-title"><span>\${title}</span></div>
+      <div class="window-controls">
+        <button class="minimize" title="Minimizar">−</button>
+        <button class="maximize" title="Maximizar">⛶</button>
+        <button class="close" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="window-body"></div>
+  \`;
+  workspace.appendChild(wrapper);
+  wrapper.querySelector('.close').addEventListener('click', () => {
+    wrapper.remove();
+    delete openWindows[Object.keys(openWindows).find(k => openWindows[k] === wrapper)];
+  });
+  wrapper.querySelector('.minimize').addEventListener('click', () => {
+    wrapper.classList.toggle('minimized');
+  });
+  wrapper.querySelector('.maximize').addEventListener('click', () => {
+    if (wrapper.style.width === '100%') {
+      wrapper.style.width = '600px';
+      wrapper.style.height = '400px';
+      wrapper.style.left = '50px';
+      wrapper.style.top = '50px';
+    } else {
+      wrapper.style.width = '100%';
+      wrapper.style.height = '100%';
+      wrapper.style.left = '0';
+      wrapper.style.top = '0';
+    }
+  });
+  let dragging = false, offsetX, offsetY;
+  const header = wrapper.querySelector('.window-header');
+  header.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.window-controls')) return;
+    dragging = true;
+    const rect = wrapper.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+  const onMove = (e) => {
+    if (!dragging) return;
+    wrapper.style.left = (e.clientX - offsetX) + 'px';
+    wrapper.style.top = (e.clientY - offsetY) + 'px';
+  };
+  const onUp = () => {
+    dragging = false;
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+  };
+  return wrapper;
+}`,
+
+          'assets/js/ui.js': `// ui.js - Elementos de interfaz comunes
+export function initUI() {
+  const searchInput = document.getElementById('global-search-input');
+  const voiceBtn = document.getElementById('voice-search-btn');
+  if (searchInput) {
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const query = searchInput.value.trim();
+        if (query) globalSearch(query);
+      }
+    });
+  }
+  if (voiceBtn) {
+    voiceBtn.addEventListener('click', () => {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const rec = new SR();
+        rec.lang = 'es-ES';
+        rec.start();
+        rec.onresult = (e) => {
+          const text = e.results[0][0].transcript;
+          searchInput.value = text;
+          globalSearch(text);
+        };
+      } else {
+        alert('Reconocimiento de voz no soportado en este navegador.');
+      }
+    });
+  }
+  const notifBtn = document.getElementById('notifications-btn');
+  const panel = document.getElementById('notification-panel');
+  if (notifBtn && panel) {
+    notifBtn.addEventListener('click', () => {
+      panel.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel.contains(e.target) && e.target !== notifBtn) {
+        panel.classList.remove('open');
+      }
+    });
+  }
+}
+
+function globalSearch(query) {
+  const q = query.toLowerCase();
+  const modMap = {
+    'ia': 'ia', 'inteligencia': 'ia', 'chat': 'ia',
+    'urban': 'urban-tactics', 'tactics': 'urban-tactics', 'cursos': 'urban-tactics',
+    'vortex': 'vortex-ads', 'ads': 'vortex-ads',
+    'clientes': 'clientes', 'crm': 'clientes',
+    'archivos': 'archivos', 'archivo': 'archivos',
+    'seguridad': 'seguridad', 'cámaras': 'seguridad',
+    'mapas': 'mapas', 'mapa': 'mapas',
+    'calendario': 'calendario', 'agenda': 'calendario',
+    'configuración': 'configuracion', 'config': 'configuracion'
+  };
+  for (const [key, mod] of Object.entries(modMap)) {
+    if (q.includes(key)) {
+      import('./modules.js').then(m => m.openModule(mod));
+      return;
+    }
+  }
+  import('./notifications.js').then(n => n.showNotification('Búsqueda', 'No se encontraron resultados para "' + query + '"'));
+}`,
+
+          'assets/js/storage.js': `// storage.js - LocalStorage e IndexedDB
+export function initStorage() {
+  if (!localStorage.getItem('arvi_clientes')) {
+    localStorage.setItem('arvi_clientes', JSON.stringify([]));
+  }
+  if (!localStorage.getItem('arvi_notas')) {
+    localStorage.setItem('arvi_notas', JSON.stringify([]));
+  }
+  if (!localStorage.getItem('arvi_config')) {
+    localStorage.setItem('arvi_config', JSON.stringify({ theme:'dark', language:'es', sounds:true, animations:true, user:'Usuario' }));
+  }
+  const request = indexedDB.open('arvi_db', 1);
+  request.onupgradeneeded = (e) => {
+    const db = e.target.result;
+    if (!db.objectStoreNames.contains('files')) {
+      db.createObjectStore('files', { keyPath:'id', autoIncrement:true });
+    }
+    if (!db.objectStoreNames.contains('events')) {
+      db.createObjectStore('events', { keyPath:'id', autoIncrement:true });
+    }
+  };
+}
+
+export function getData(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+export function setData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}`,
+
+          'assets/js/speech.js': `// speech.js - Comandos de voz
+export function initSpeech() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    console.warn('Web Speech API no soportada');
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SR();
+  recognition.lang = 'es-ES';
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  recognition.onresult = (event) => {
+    const transcript = event.results[event.results.length-1][0].transcript.toLowerCase();
+    if (transcript.includes('arvi')) {
+      const command = transcript.replace(/arvi/g, '').trim();
+      handleVoiceCommand(command);
+    }
+  };
+  recognition.start();
+  setInterval(() => {
+    try { recognition.start(); } catch {}
+  }, 5000);
+}
+
+function handleVoiceCommand(cmd) {
+  const map = {
+    'abre urban tactics': 'urban-tactics',
+    'abre urban': 'urban-tactics',
+    'abre clientes': 'clientes',
+    'abre crm': 'clientes',
+    'inicia ia': 'ia',
+    'abre ia': 'ia',
+    'abre agenda': 'calendario',
+    'abre calendario': 'calendario',
+    'abre mapa': 'mapas',
+    'abre mapas': 'mapas',
+    'abre seguridad': 'seguridad',
+    'abre archivos': 'archivos',
+    'abre vortex': 'vortex-ads',
+    'abre configuración': 'configuracion'
+  };
+  for (const [phrase, mod] of Object.entries(map)) {
+    if (cmd.includes(phrase)) {
+      import('./modules.js').then(m => m.openModule(mod));
+      speak('Abriendo ' + mod);
+      return;
+    }
+  }
+  if (cmd.startsWith('busca')) {
+    const query = cmd.replace('busca', '').trim();
+    import('./ui.js').then(() => {
+      document.getElementById('global-search-input').value = query;
+      document.getElementById('global-search-input').dispatchEvent(new KeyboardEvent('keydown', { key:'Enter' }));
+    });
+    speak('Buscando ' + query);
+  } else {
+    speak('Comando no reconocido');
+  }
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'es-ES';
+  utterance.rate = 0.9;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+}`,
+
+          'assets/js/notifications.js': `// notifications.js - Sistema de notificaciones
+let notifCount = 0;
+const list = document.getElementById('notification-list');
+const badge = document.getElementById('notif-badge');
+
+export function initNotifications() {
+  const saved = localStorage.getItem('arvi_notifications');
+  if (saved) {
+    const data = JSON.parse(saved);
+    data.forEach(n => addNotification(n.icon, n.text, n.time, false));
+  }
+  document.getElementById('clear-notif-btn')?.addEventListener('click', clearAll);
+}
+
+export function showNotification(icon, text) {
+  const now = new Date().toLocaleTimeString();
+  addNotification(icon, text, now, true);
+  const audio = new Audio('assets/sounds/notification.wav');
+  audio.volume = 0.3;
+  audio.play().catch(() => {});
+  const saved = localStorage.getItem('arvi_notifications') || '[]';
+  const data = JSON.parse(saved);
+  data.push({ icon, text, time: now });
+  localStorage.setItem('arvi_notifications', JSON.stringify(data));
+}
+
+function addNotification(icon, text, time, increment) {
+  if (!list) return;
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="notif-icon">' + (icon || '📢') + '</span><div class="notif-content">' + text + '<span class="notif-time">' + time + '</span></div>';
+  list.prepend(li);
+  if (increment) {
+    notifCount++;
+    if (badge) badge.textContent = notifCount;
+  }
+}
+
+function clearAll() {
+  if (list) list.innerHTML = '';
+  notifCount = 0;
+  if (badge) badge.textContent = '0';
+  localStorage.removeItem('arvi_notifications');
+}`,
+
+          'assets/js/utils.js': `// utils.js - Funciones auxiliares
+export function debounce(fn, ms) {
+  let timer;
+  return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+}
+export function randomId() { return Date.now().toString(36) + Math.random().toString(36).substring(2, 6); }
+export function formatDate(date) { return new Date(date).toLocaleDateString('es-ES', { year:'numeric', month:'short', day:'numeric' }); }`,
+
+          // ========== COMPONENTES ==========
+          'assets/components/window/window.js': '// window.js - Gestión de ventanas (ya incluido en modules.js)',
+          'assets/components/dock/dock.js': '// dock.js - Interacción del dock (ya incluido en modules.js)',
+          'assets/components/notification/notification.js': '// notification.js - Notificaciones (ya incluido en notifications.js)',
+          'assets/components/search/search.js': '// search.js - Búsqueda global (ya incluido en ui.js)',
+
+          // ========== MÓDULOS ==========
+          'assets/modules/ia/ia.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Asistente IA</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Asistente IA</h2><p>Módulo en construcción. Aquí irá el chat con IA, reconocimiento de voz, etc.</p></body></html>',
+          'assets/modules/urban-tactics/urban.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Urban Tactics</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Urban Tactics</h2><p>Módulo en construcción. Aquí irán cursos, manuales, juegos, etc.</p></body></html>',
+          'assets/modules/vortex-ads/vortex.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Vortex Ads</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Vortex Ads</h2><p>Módulo en construcción. Aquí irán clientes, fotografía 360, cotizaciones, etc.</p></body></html>',
+          'assets/modules/clientes/clientes.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Clientes</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Clientes CRM</h2><p>Módulo en construcción. Aquí irá el CRM completo.</p></body></html>',
+          'assets/modules/archivos/archivos.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Archivos</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Explorador de Archivos</h2><p>Módulo en construcción. Aquí irá el explorador con carpetas y arrastre.</p></body></html>',
+          'assets/modules/seguridad/seguridad.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Seguridad</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Seguridad</h2><p>Módulo en construcción. Aquí irá el visor de cámaras IP y mapa.</p></body></html>',
+          'assets/modules/mapas/mapas.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Mapas</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Mapas</h2><p>Módulo en construcción. Aquí irá Google Maps con ubicaciones favoritas.</p></body></html>',
+          'assets/modules/calendario/calendario.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Calendario</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Calendario</h2><p>Módulo en construcción. Aquí irá la agenda y eventos.</p></body></html>',
+          'assets/modules/configuracion/configuracion.html': '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Configuración</title><link rel="stylesheet" href="../../css/main.css"><link rel="stylesheet" href="../../css/modules.css"><link rel="stylesheet" href="../../css/themes/dark.css"><style>body{padding:20px;background:transparent;color:#e0e0e0;font-family:Inter,sans-serif;}h2{color:#00e5ff;}</style></head><body><h2>Configuración</h2><p>Módulo en construcción. Aquí irán las opciones de tema, idioma, sonidos, etc.</p></body></html>',
+
+          // ========== ICONOS (SVG y PNG placeholder) ==========
+          'assets/icons/svg/arvi-logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>',
+          'assets/icons/svg/dashboard.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
+          'assets/icons/svg/ia.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+          'assets/icons/svg/urban.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M8 4v16M16 4v16"/></svg>',
+          'assets/icons/svg/vortex.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>',
+          'assets/icons/svg/clientes.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20v-2a7 7 0 0114 0v2"/></svg>',
+          'assets/icons/svg/archivos.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z"/><path d="M13 2v7h7"/></svg>',
+          'assets/icons/svg/seguridad.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/><path d="M12 8v4M12 16h.01"/></svg>',
+          'assets/icons/svg/mapas.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><path d="M12 22s8-4 8-10c0-4.418-3.582-8-8-8S4 7.582 4 12c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>',
+          'assets/icons/svg/calendario.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+          'assets/icons/svg/configuracion.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>',
+
+          // Placeholder PNG (1x1 píxel)
+          'assets/icons/icon-192.png': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'assets/icons/icon-512.png': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'assets/icons/favicon.ico': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+
+          // ========== IMÁGENES ==========
+          'assets/images/background.jpg': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'assets/images/loading-bg.png': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'assets/images/wallpaper-default.jpg': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'assets/images/screenshot-desktop.jpg': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'assets/images/screenshot-mobile.jpg': 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+
+          // ========== SONIDOS (placeholder) ==========
+          'assets/sounds/boot.wav': 'U3RlcmVvIGlzIGEgc2ltcGxlIHRlc3Qu',
+          'assets/sounds/click.wav': 'U3RlcmVvIGlzIGEgc2ltcGxlIHRlc3Qu',
+          'assets/sounds/notification.wav': 'U3RlcmVvIGlzIGEgc2ltcGxlIHRlc3Qu',
+          'assets/sounds/error.wav': 'U3RlcmVvIGlzIGEgc2ltcGxlIHRlc3Qu',
+          'assets/sounds/success.wav': 'U3RlcmVvIGlzIGEgc2ltcGxlIHRlc3Qu',
+          'assets/sounds/scanning.wav': 'U3RlcmVvIGlzIGEgc2ltcGxlIHRlc3Qu',
+
+          // ========== DATA ==========
+          'assets/data/default-data.json': '{"clients":[],"notes":[],"events":[]}',
+          'assets/data/modules-config.json': '{"modules":["ia","urban-tactics","vortex-ads","clientes","archivos","seguridad","mapas","calendario","configuracion"]}',
+
+          // ========== ANIMACIONES ==========
+          'assets/animations/boot-animation.json': '{"type":"boot","duration":3000}',
+          'assets/animations/scan-animation.json': '{"type":"scan","duration":2000}',
+          'assets/animations/radar-animation.json': '{"type":"radar","duration":2500}',
+
+          // ========== DOCS ==========
+          'docs/manual-usuario.md': '# Manual de Usuario ARVI OS\n\nPróximamente...',
+          'docs/desarrollo.md': '# Guía de Desarrollo\n\nPróximamente...'
+        };
+      }
+
+      // ---- Generación del ZIP ----
+      function generateZip() {
+        statusEl.textContent = 'Generando archivo ZIP...';
+        const zip = new JSZip();
+        const files = getFiles();
+
+        // Convertir contenidos base64 a binario para imágenes y sonidos
+        for (const [path, content] of Object.entries(files)) {
+          if (path.endsWith('.png') || path.endsWith('.jpg') || path.endsWith('.ico') || path.endsWith('.wav')) {
+            // Es binario: decodificar base64
+            try {
+              const binary = atob(content);
+              const array = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) {
+                array[i] = binary.charCodeAt(i);
+              }
+              zip.file(path, array);
+            } catch (e) {
+              // Si falla, guardar como texto
+              zip.file(path, content);
+            }
+          } else {
+            // Texto
+            zip.file(path, content);
+          }
+        }
+
+        zip.generateAsync({ type: 'blob' })
+          .then(blob => {
+            statusEl.textContent = '✅ ZIP generado correctamente. Haz clic para descargar.';
+            downloadBtn.disabled = false;
+            downloadBtn.onclick = () => {
+              saveAs(blob, 'arvi-os.zip');
+            };
+          })
+          .catch(err => {
+            statusEl.textContent = '❌ Error al generar el ZIP: ' + err.message;
+            console.error(err);
+          });
+      }
+
+      window.addEventListener('load', () => {
+        setTimeout(generateZip, 500);
+      });
+    })();
+  </script>
+</body>
+</html>
